@@ -51,6 +51,39 @@ type String = alias u8[] {
 
     allocator.free(self.ptr);
     self.ptr = ret.ptr;
+    self.len = ret.len;
+  }
+
+  # Inserts `char` into position `index`.
+  # @throws `std.error.outOfMemory` error.
+  fn |self| insert(char: u8, index: usize) void {
+    var ret = try self.allocator.alloc(u8, self.len + 1);
+    errdefer allocator.free(ret);
+
+    ret[0..index] = self[0..index];
+    ret[index] = char;
+    ret[index + 1..self.len + 1] = self[index..];
+
+    allocator.free(self.ptr);
+    self.ptr = ret.ptr;
+    self.len = ret.len;
+  }
+
+  # Reverses order of the string.
+  fn |self| reverse() void {
+    if(self.len <= 1) {
+      return;
+    }
+
+    for(0..self.len / 2) |i| {
+      const front = self[i];
+
+      const back_idx = self.len - 1 - i;
+      const back = self[back_idx];
+
+      self[i] = back;
+      self[back_idx] = front;
+    }
   }
 
   # Duplicates a string into a new struct with
