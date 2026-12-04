@@ -1,7 +1,7 @@
 # std module for formatting data
 import build;
 
-const DefaultAllocator = build.target.DefaultAllocator;
+type DefaultAllocator = build.target.DefaultAllocator;
 
 # Comptime builder to format strings
 pub comptime fn FmtBuilder(comptime str: u8[], T: type, allocator: alias = DefaultAllocator) type {
@@ -15,14 +15,14 @@ pub comptime fn FmtBuilder(comptime str: u8[], T: type, allocator: alias = Defau
   var str_start: usize = 0;
 
   while(var i = usize{0} < str.len) : {i += 1} {
-    const char = str[i];
+    var char = str[i];
     switch(char) {
       '%': {
         try data.append({ .comp = str[str_start..i] });
 
         i += 1;
         if(i >= str.len) throw error{ .msg = "Format Error", .detail = "Format specifier '%' found in last index." };
-        const f = str[i];
+        var f = str[i];
 
         switch(f) {
           's': {
@@ -86,7 +86,7 @@ pub comptime fn FmtBuilder(comptime str: u8[], T: type, allocator: alias = Defau
 
 # Formats a compile time string with given args.
 pub fn formatString(comptime str: u8[], args: any = {}, allocator: alias = DefaultAllocator) u8[] {
-  const builder = FmtBuilder(str, args.type, allocator);
+  comptime var builder = FmtBuilder(str, args.type, allocator);
 
   return try builder.fmt(args);
 }
@@ -122,5 +122,5 @@ pub fn stringifyInt(value: anyint, allocator: alias = DefaultAllocator) u8[] {
   if(value < 0) try str.append('-');
 
   try str.reverse();
-  return str;
+  return str as u8[];
 }
